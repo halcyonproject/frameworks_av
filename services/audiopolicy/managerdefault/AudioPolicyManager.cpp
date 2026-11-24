@@ -9092,11 +9092,13 @@ float AudioPolicyManager::computeVolume(IVolumeCurves &curves,
         return ringVolumeDb - 4 > volumeDb ? ringVolumeDb - 4 : volumeDb;
     }
 
-    // in-call: always cap volume by voice volume + some low headroom
+    // Cap in-call volume relative to voice volume. Media only needs the cap on the earpiece.
     if ((volumeSource != callVolumeSrc && (isInCall() ||
                                            mOutputs.isActiveLocally(callVolumeSrc))) &&
             (volumeSource == toVolumeSource(AUDIO_STREAM_SYSTEM, false) ||
-             volumeSource == ringVolumeSrc || volumeSource == musicVolumeSrc ||
+             volumeSource == ringVolumeSrc ||
+             (volumeSource == musicVolumeSrc &&
+              deviceTypes.count(AUDIO_DEVICE_OUT_EARPIECE) != 0) ||
              volumeSource == alarmVolumeSrc ||
              volumeSource == toVolumeSource(AUDIO_STREAM_NOTIFICATION, false) ||
              volumeSource == toVolumeSource(AUDIO_STREAM_ENFORCED_AUDIBLE, false) ||
